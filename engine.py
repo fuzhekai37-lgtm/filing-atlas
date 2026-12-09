@@ -3,6 +3,7 @@ from collections import deque
 from contextlib import contextmanager
 import csv
 import hashlib
+from importlib import import_module
 import json
 import os
 from pathlib import Path
@@ -17,6 +18,8 @@ import threading
 
 
 APP=Path(__file__).resolve().parent
+# The same contact configuration is also used by the standalone download skill.
+sec_identity = import_module("skills.sec-ten-k.scripts.sec_identity")
 SKILLS=("sec-ten-k","sec-risk-classify","sec-risk-trends","sec-product-growth",
         "sec-product-risk","sec-ai-adoption","sec-filing-factor")
 
@@ -106,11 +109,8 @@ class Workflow:
                 raise EngineError("请提供所选模型服务商的 API Key。")
             env.update(FILING_ATLAS_API_KEY=self.key,FILING_ATLAS_PROVIDER=self.provider,FILING_ATLAS_MODEL=self.model)
         if sec:
-            identity=self.credentials.get("sec_contact") or os.getenv("SEC_USER_AGENT") or os.getenv("EDGAR_IDENTITY")
-            if identity:
-                if not isinstance(identity,str) or not identity.isascii() or any(ord(c)<32 or ord(c)==127 for c in identity):
-                    raise EngineError("SEC 联系标识请使用单行英文字母或邮箱。")
-                env["SEC_USER_AGENT"]=("Filing Research Agent "+identity if " " not in identity else identity)
+            env["SEC_USER_AGENT"] = sec_identity.resolve_user_agent(
+                self.credentials.get("sec_contact"), interactive=sys.stdin.isatty())
         if market:
             alpha=self.credentials.get("alpha_key") or os.getenv("ALPHAVANTAGE_API_KEY")
             if alpha:

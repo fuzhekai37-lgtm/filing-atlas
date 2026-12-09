@@ -10,13 +10,13 @@ import tempfile
 
 from filings import find_filings
 from sec_http import SecClient, store_document
+from sec_identity import resolve_user_agent
 
 
 FIELDS = (
     "company", "cik", "form", "report_date", "filing_date", "accession",
     "primary_document", "url", "local_path", "bytes", "sha256",
 )
-DEFAULT_AGENT = "Filing Atlas/1.0 (https://github.com/fuzhekai37-lgtm/filing-atlas)"
 
 
 def load_manifest(path):
@@ -60,8 +60,7 @@ def fetch_ten_k(company, output_dir="sec-10k", user_agent=None):
     A successful manifest references only downloaded and verified primary files.
     A failed download raises an exception and preserves any earlier manifest.
     """
-    agent = (user_agent or os.getenv("SEC_USER_AGENT")
-             or os.getenv("EDGAR_IDENTITY") or DEFAULT_AGENT)
+    agent = resolve_user_agent(user_agent, interactive=sys.stdin.isatty())
     client = SecClient(agent)
     identity, filings, warnings = find_filings(company, client.get_json, years=10)
     folder = Path(output_dir).expanduser().resolve() / f"CIK{int(identity['cik']):010d}"
@@ -94,7 +93,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("company", help="Stock ticker, company name, or SEC CIK")
     parser.add_argument("--out", default="sec-10k", help="Parent output directory")
-    parser.add_argument("--user-agent", help="SEC request identity (default: SEC_USER_AGENT or tool name)")
+    parser.add_argument("--user-agent", help="SEC request identity: organization followed by a contact email")
     args = parser.parse_args()
     try:
         path, rows, notices = fetch_ten_k(args.company, args.out, args.user_agent)

@@ -40,7 +40,10 @@ python3 -m venv .venv
 ```
 
 1. 粘贴自己的模型 API Key，按回车。终端会隐藏输入。
-2. 输入公司名称、股票代码或 SEC CIK，例如 `MSFT`。终端随即显示当前阶段、进度和产出路径。
+2. 输入研究对象的公司名称、股票代码或 SEC CIK，例如 `MSFT`。
+3. 首次下载时，填写**你所属机构**的英文名或缩写，以及 SEC 可以联系到你的邮箱。Agent 自动将两项用一个空格连接为请求头，例如 `Example University contact@example.org`，用于查询公司代码、读取申报历史和下载年报正文。终端会显示下载进度与产出路径。
+
+机构和邮箱保存在当前电脑用户的 `~/.filing-atlas/sec-contact.json`。以后研究其他公司或续跑时会复用这份配置。需要更新时，用同一个 Python 运行 `python run.py --configure-sec`；这条命令可以单独运行，无需模型密钥。研究输出保存在项目的 `runs/`。
 
 普通 `sk-` 密钥默认按 DeepSeek 处理。使用 OpenAI 或 Anthropic 时，可以在启动命令末尾添加 `--provider openai` 或 `--provider anthropic`，明确指定密钥的接收方。年报摘录会发送到所选服务商，模型调用按该账号的实际用量计费。完整分析会处理多份长年报，耗时与公司披露量、网络和模型限流有关。
 
@@ -66,7 +69,7 @@ python3 -m venv .venv
 
 程序会尝试自动取得日行情。若数据源缺少该证券的复权历史，可用 `--market-csv 路径` 提供 UTF-8 文件，列名为 `date,stock_return,market_return,rf_return`，收益率用小数表示，个股收益应包含拆股和分红影响。
 
-SEC 联系标识可通过 `SEC_USER_AGENT` 环境变量设置为你的工具名称和真实联系邮箱。遇到 SEC 限流时，程序会停止请求并显示等待时间，待冷却后使用 `--resume` 续跑。运行 `python run.py --help` 查看完整参数。
+已有环境变量 `SEC_USER_AGENT` 或 `EDGAR_IDENTITY` 时，程序优先使用其中声明的机构和联系邮箱，适用于无人值守运行。SEC 对自动请求实施公平访问限制，遇到限流时，程序会停止请求并显示等待时间。按提示冷却后可使用 `--resume` 续跑。运行 `python run.py --help` 查看完整参数。[SEC 自动下载说明](https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data)
 
 ## 许可证
 

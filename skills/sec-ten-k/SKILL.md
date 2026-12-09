@@ -11,7 +11,7 @@ description: 根据公司名称、股票代码或 CIK，通过 SEC EDGAR 的 Pyt
 python "<skill directory>/scripts/fetch_10k.py" MSFT --out "<output directory>"
 ```
 
-用当前环境的 Python，将两个路径替换成实际路径。优先使用用户指定的输出目录；否则在当前任务的交付目录内建立 `sec-10k`。脚本声明工具身份；用户已配置的 `SEC_USER_AGENT` 或 `EDGAR_IDENTITY` 优先用于请求。不需要 SEC API 密钥。
+用当前环境的 Python，将两个路径替换成实际路径。优先使用用户指定的输出目录；否则在当前任务的交付目录内建立 `sec-10k`。首次在终端下载时，按提示输入使用者所属机构的英文名或缩写、可联系的邮箱。脚本将其保存到 `~/.filing-atlas/sec-contact.json`，用“机构名称 联系邮箱”作为每个 SEC 请求的 `User-Agent`。完整 Agent 和单独运行的下载技能共用配置。在项目根目录运行 `python run.py --configure-sec` 可更新配置。无人值守运行时可预设 `SEC_USER_AGENT` 或 `EDGAR_IDENTITY`，也可传入 `--user-agent "Example University contact@example.org"`。读取公开年报无需 SEC API 密钥。
 
 脚本从 SEC 公司目录解析 CIK，合并所需的近期与历史 submissions 数据，再从 EDGAR Archives 下载每份申报的主文档。十年窗口以该公司最新一份原始 10-K 的报告期末为基准。输入 CIK 时可直接查 submissions。保留 SEC 的报告期末、正式提交日、accession number 和原始文件名。交付内容为主文档，包含该文档内的文本与表格。
 

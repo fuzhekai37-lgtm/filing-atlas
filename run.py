@@ -11,7 +11,7 @@ import sys
 import tempfile
 import warnings
 
-from engine import EngineError, Workflow, file_hash
+from engine import EngineError, Workflow, file_hash, sec_identity
 from model_provider import ModelClient, ModelError, NAMES, select_provider
 
 
@@ -23,6 +23,7 @@ def arguments(argv=None):
     parser.add_argument("--ticker", help="多类别股票的交易代码，如 GOOG")
     parser.add_argument("--market-csv", type=Path, help="导入四列日收益数据，默认自动获取")
     parser.add_argument("--resume", type=Path, metavar="RUN_DIR", help="恢复之前中断的运行")
+    parser.add_argument("--configure-sec", action="store_true", help="设置或更新本机 SEC 请求使用的机构和联系邮箱，然后退出")
     return parser.parse_args(argv)
 
 
@@ -62,6 +63,10 @@ def main(argv=None):
     args = arguments(argv)
     directory = None
     try:
+        if args.configure_sec:
+            sec_identity.configure_contact()
+            print("已保存 SEC 联系信息。")
+            return 0
         record = {}
         if args.resume:
             directory = args.resume.resolve()
