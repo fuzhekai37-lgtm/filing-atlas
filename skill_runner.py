@@ -2,10 +2,12 @@
 import argparse
 import csv
 from datetime import date, datetime, timedelta, timezone
+import hashlib
 import json
 import os
 from pathlib import Path
 import re
+import shutil
 import socket
 import ssl
 import sys
@@ -38,7 +40,29 @@ class Transport:
             return self.normal.open(req, timeout=timeout)
 
 
-def filings(skill, query, destination):
+def cached_document(fetch_10k, download, client, url, path, cache):
+    folder = cache / hashlib.sha256(url.encode("utf-8")).hexdigest()
+    folder.mkdir(parents=True, exist_ok=True)
+    saved = folder / path.name
+    receipt = folder / "receipt.json"
+    try:
+        record = json.loads(receipt.read_text(encoding="utf-8"))
+    except (FileNotFoundError, ValueError):
+        record = None
+    if isinstance(record, dict) and fetch_10k.verified_local(saved, record, url):
+        size, digest = saved.stat().st_size, record["sha256"]
+        progress(f"已复用并校验年报主文档 {path.name}。")
+    else:
+        size, digest = download(client, url, saved)
+        pending = receipt.with_suffix(".tmp")
+        pending.write_text(json.dumps({"url":url, "bytes":str(size), "sha256":digest}), encoding="utf-8")
+        pending.replace(receipt)
+        progress(f"已获取年报主文档 {path.name}，完成字节数与 SHA-256 核对。")
+    shutil.copyfile(saved, path)
+    return size, digest
+
+
+def filings(skill, query, destination, cache=None):
     sys.path.insert(0, str(skill/"scripts"))
     import fetch_10k
     from filings import ALIASES
@@ -61,6 +85,8 @@ def filings(skill, query, destination):
     download = fetch_10k.store_document
 
     def tracked(client, url, path):
+        if cache is not None:
+            return cached_document(fetch_10k, download, client, url, path, cache)
         result = download(client, url, path)
         progress(f"已获取年报主文档 {path.name}，完成字节数与 SHA-256 核对。")
         return result
@@ -191,12 +217,13 @@ def main():
     sub=p.add_subparsers(dest="command",required=True)
     f=sub.add_parser("filings")
     f.add_argument("skill",type=Path); f.add_argument("company"); f.add_argument("out",type=Path)
+    f.add_argument("--cache",type=Path)
     m=sub.add_parser("market")
     m.add_argument("skill",type=Path); m.add_argument("ticker"); m.add_argument("start"); m.add_argument("out",type=Path)
     args=p.parse_args()
     try:
         if args.command=="filings":
-            filings(args.skill,args.company,args.out)
+            filings(args.skill,args.company,args.out,args.cache)
         else:
             market(args.skill,args.ticker,args.start,args.out)
     except (ValueError,OSError,RuntimeError) as exc:

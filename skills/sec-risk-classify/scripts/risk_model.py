@@ -3,6 +3,7 @@
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
@@ -44,8 +45,15 @@ HEADING_DATA_JSON
 """ + _encode(headings)
 
 
+def source_sentences(body):
+    """Partition the whole disclosure into selectable, contiguous source passages."""
+    return [part for part in re.split(r'\n+|(?<=[.!?])\s+(?=[A-Z“"])', body.strip()) if part]
+
+
 def build_classify_prompt(taxonomy, items):
-    records = [{k: row[k] for k in ("id", "heading", "body")} for row in items]
+    records = [{"id": row["id"], "heading": row["heading"],
+                "body_sentences": dict(enumerate(source_sentences(row["body"]), start=1))}
+               for row in items]
     return TASK_RULES + """
 
 Round 2. Read each complete risk-factor body together with its heading and classify the
@@ -54,14 +62,14 @@ Output exactly one row per supplied ID, in order. Use the category's exact ID. A
 the principal driver and the included/excluded boundaries. When the evidence supports more
 than one category but the primary driver is clear, use that driver. When no clear category
 can be justified, use REVIEW and explain what would resolve it. Never create a new category.
-For each row, copy one short, meaningful, contiguous verbatim passage from that row's BODY,
-preserving its language, capitalization, spelling, punctuation and spaces. Do not paraphrase,
-translate, insert ellipses or use the heading as evidence. Give a substantive, case-specific
+For each row, select the single numbered passage from its own body_sentences that best
+supports your classification. Return its number as the integer evidence_sentence. The program
+will copy that exact English passage from the source. Give a substantive, case-specific
 Chinese explanation linking the cited risk mechanism to the chosen definition. For a borderline
 assignment explain the uncertainty in review_reason_zh. For REVIEW, give a specific nonempty
 review_reason_zh; for a confident assignment use the empty string. Every ID must be present once.
-Return {"items":[{"id":"...","category_id":"...","evidence":"...","reason_zh":"...",
-"review_reason_zh":""}]}. All five fields must be strings.
+Return {"items":[{"id":"...","category_id":"...","evidence_sentence":1,"reason_zh":"...",
+"review_reason_zh":""}]}. Use strings for the four fields other than evidence_sentence.
 
 INPUT_DATA_JSON
 """ + _encode({"taxonomy": taxonomy, "items": records})

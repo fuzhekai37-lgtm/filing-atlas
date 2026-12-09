@@ -40,6 +40,7 @@ def check_taxonomy(taxonomy, items):
 
 
 def check_labels(result, items, taxonomy):
+    from risk_model import source_sentences
     by_id = {r["id"]: r for r in items}
     valid = {c["id"] for c in taxonomy["categories"]}
     labels = result.get("items") if isinstance(result, dict) else None
@@ -60,8 +61,16 @@ def check_labels(result, items, taxonomy):
         review = row.get("review_reason_zh")
         if not isinstance(review, str) or (category == "REVIEW" and not review.strip()):
             issues.append(f"{rid}: invalid review reason")
-        quote = row.get("evidence")
         body = by_id[rid]["body"]
+        if "evidence_sentence" in row:
+            number = row["evidence_sentence"]
+            sentences = source_sentences(body)
+            if type(number) is not int or not 1 <= number <= len(sentences):
+                issues.append(f"{rid}: evidence_sentence must be an integer from 1 to {len(sentences)}")
+                continue
+            row["evidence"] = sentences[number - 1]
+            del row["evidence_sentence"]
+        quote = row.get("evidence")
         if isinstance(quote, str) and quote.strip() and quote not in body:
             # A model often flattens an original line break. Recover original characters only.
             words = quote.strip().split()

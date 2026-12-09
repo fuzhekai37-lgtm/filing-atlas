@@ -25,9 +25,11 @@ BASE = """你是分析年报产品披露的研究员。输入来自同一份年�
 代词及列表归属应由所给原文的句法和上下文确定。不能凭常识、别的产品记录或其他年度的事实贴标签。
 没有符合当轮条件的同年披露则0/未证实。0只表示材料未证实。uncertain仅在实际有归属、功能边界、宣传语、
 时间等疑义时为true。即使判0，也要给出该产品相关的原文引文和具体中文理由说明界限。
-返回一个JSON对象 {"rows":[[id,label,kind,reason,paragraph,quote,uncertain]]}，每个给定ID恰好一行。
-保留ID及其类型；label是整数0或1；paragraph是原年报的整型段号；quote是该产品所许可的对应段内一段逐字连续
-原文，不翻译、不拼接。判1的引文应能说明AI功能或服务的归属和用途，尽量同时包含产品名和关键谓语。
+返回 {"rows":[{"id":"原ID","label":0,"kind":"未证实","reason":"该产品的具体中文判据",
+"source_packet":"S1","evidence_sentence":1,"uncertain":false}]}。每个给定ID恰好一条对象，保留原ID及其类型。
+label为整数0时，kind必须逐字填写“未证实”。label为整数1时，kind必须是“直接使用AI”或“支持AI开发或运行”，
+主口径还允许“明确提供AI服务”。kind表示判定类别。source_packet选该产品允许的材料编号，evidence_sentence选
+该材料中直接支持判断的原文句子序号（整数）。程序按这两个编号引用年报原文。uncertain使用JSON布尔值。
 """
 STRICT = "本轮采用严格功能口径。仅在上述两种功能之一明确时判1，未说明具体能力的AI宣传或笼统AI服务表述为0。"
 BROAD = """本轮采用主口径。在两条功能标准之外，如果具名产品/服务明确向用户或行业提供AI解决方案、工具或服务，
@@ -140,7 +142,8 @@ def _payload(batch):
         products.append({"id":p["id"], "name":p["name"], "family":str(p.get("family",""))[:250],
                          "description":str(p.get("description",""))[:500], "allowed_source_packets":refs})
     return {"year":batch[0]["year"], "products":products,
-            "source_packets": [[ref,n,text] for (n,text),ref in passages.items()]}
+            "source_packets": [[ref,n, dict(enumerate(re.split(r'\n+|(?<=[.!?])\s+(?=[A-Z“"])', text.strip()),1))]
+                               for (n,text),ref in passages.items()]}
 
 
 def _literal(text, quote):
@@ -187,20 +190,30 @@ def _classify_batch(batch, call, broad, review):
         prompt = BASE + (BROAD if broad else STRICT) + "\n" + review
         if errors:
             prompt += "\n请修正未通过核验的ID：" + _encode(errors)
-        prompt += "\n输入JSON：\n" + _encode(_payload(list(pending.values())))
+        payload = _payload(list(pending.values()))
+        packets = {ref:(n, sentences) for ref, n, sentences in payload["source_packets"]}
+        allowed = {p["id"]:p["allowed_source_packets"] for p in payload["products"]}
+        prompt += "\n输入JSON：\n" + _encode(payload)
         response = call(prompt)
         rows = response.get("rows") if isinstance(response,dict) else None
         errors, seen = {k:"Missing row." for k in pending}, set()
         for row in rows if isinstance(rows,list) else ():
-            if not isinstance(row,list) or not row or not _valid_id(row[0]) or row[0] not in pending:
+            key = row.get("id") if isinstance(row, dict) else row[0] if isinstance(row, list) and row else None
+            if not _valid_id(key) or key not in pending:
                 continue
-            key = row[0]
             if key in seen:
                 done.pop(key,None)
                 errors[key] = "Duplicate row."
                 continue
             seen.add(key)
             try:
+                if isinstance(row, dict):
+                    ref, number = row.get("source_packet"), row.get("evidence_sentence")
+                    if ref not in allowed[key] or type(number) is not int or number not in packets[ref][1]:
+                        raise ValueError("Select an allowed source packet and a sentence number in that packet.")
+                    n, sentences = packets[ref]
+                    row = [key, row.get("label"), row.get("kind"), row.get("reason"), n,
+                           sentences[number], row.get("uncertain")]
                 done[key] = _decision(row,pending[key],broad)
                 errors.pop(key)
             except ValueError as exc:

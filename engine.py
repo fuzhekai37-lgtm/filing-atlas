@@ -229,7 +229,8 @@ class Workflow:
     def run(self):
         with self.step(1,"解析 SEC 申报主体，检索原始 Form 10-K。"):
             root=self.part("filings","获取年报并核对备案编号与原文",
-                lambda p:self.subprocess([APP/"skill_runner.py","filings",self.skills[SKILLS[0]],self.company,p],sec=True))
+                lambda p:self.subprocess([APP/"skill_runner.py","filings",self.skills[SKILLS[0]],self.company,p,
+                                          "--cache",self.cache/"filings"],sec=True))
             issuer=load(root/"issuer.json")
             manifest=(root/issuer["manifest"]).resolve()
             if not manifest.is_relative_to(root):

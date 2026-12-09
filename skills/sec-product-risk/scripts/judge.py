@@ -22,14 +22,18 @@ mixed=true，说明两方面并根据证据给净方向；确实分不出净方�
 输出严格 JSON {"rows":[...]}。每行用下面的紧凑数组：
 * 对于0或无法判断，[pid, topic, 0或null, "与此产品/类别有关的简短中文理由"]；
   若双方机制均存在，可使用下方完整格式，mixed=true。
-* 对于+1/-1，[pid, topic, 1或-1, "明确中文机制判断", "产品原文短引", "风险条目完整ID", "风险正文短引", false或true]。
-产品引文必须逐字复制 product.本年证据 中其中一条的连续片段；风险引文必须逐字复制给定当年、同类别、同ID的
-正文的连续片段。保留语言、大小写和标点，勿用省略号拼接，选择直接支持机制的短语或短句。有明确零分依据时可写
+* 对于+1/-1，[pid, topic, 1或-1, "明确中文机制判断", 产品证据序号, "风险条目完整ID", 风险证据序号, false或true]。
+产品证据序号是该产品「本年证据」列表中从1开始的整数。风险证据序号是所选风险条目中带编号的原文片段序号。
+选能直接支持所述增量机制的产品证据和风险证据，程序将按编号从原年报取回对应引文。有明确零分依据时可写
 一句简洁、针对性的中文。不要输出未被要求的组合，不要输出 Markdown。"""
 
 
 def _json(value):
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+
+
+def _risk_passages(body):
+    return [s for s in re.split(r'\n+|(?<=[.!?])\s+(?=[A-Z“"])', body.strip()) if s]
 
 
 def _product_payload(row):
@@ -48,7 +52,8 @@ def _prompt(products, topics, risks, rules, wanted, issues=None):
         "products": [_product_payload(p) for p in products],
         "topics": [[t["类别编号"], t["风险类别"], t["定义"], t.get("纳入条件", ""), t.get("排除条件", "")]
                    for t in topics],
-        "risk_bodies": [[r["category_id"], r["id"], r["heading"], r["body"]] for r in risks],
+        "risk_bodies": [[r["category_id"], r["id"], r["heading"], dict(enumerate(_risk_passages(r["body"]), 1))]
+                        for r in risks],
         "required_pairs": list(wanted),
     }
     if issues:
@@ -85,6 +90,19 @@ def _read_pair(raw, product, topic, risk_by_id):
     pq, rid, rq, mixed = raw[4:] if len(raw) == 8 else ("", "", "", False)
     if type(mixed) is not bool:
         return None, "mixed must be a JSON boolean."
+    if type(pq) is int:
+        available = _product_payload(product)["本年证据"]
+        if not 1 <= pq <= len(available):
+            return None, "Select a valid 1-based product evidence index."
+        pq = available[pq - 1]
+    if type(rq) is int:
+        source = risk_by_id.get(rid) if isinstance(rid, str) else None
+        if not source or source["category_id"] != topic:
+            return None, "Select a risk ID for this exact year and topic."
+        available = _risk_passages(source["body"])
+        if not 1 <= rq <= len(available):
+            return None, "Select a valid passage number within that risk ID."
+        rq = available[rq - 1]
     if score in (-1, 1) and not all(isinstance(x, str) and x.strip() for x in (pq, rid, rq)):
         return None, "A signed score requires both exact quotes and a same-topic risk ID."
     if any((pq, rid, rq)):

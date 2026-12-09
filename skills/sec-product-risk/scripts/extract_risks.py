@@ -22,6 +22,8 @@ CHROME = re.compile(
     r"page\s+\d+(?:\s+of\s+\d+)?|[•●▪·\uf0b7]+|item\s+1b,\s+(?:2,\s*3,\s*4|1c))$", re.I)
 GROUP = re.compile(r"(?:(?:summary of )?(?:our )?risk factors(?: summary)?|general risk factors|"
                    r"risks (?:related|relating|associated|specific) (?:to|with) .+)$", re.I)
+INTRO = re.compile(r"^(?:you|investors) should carefully consider the (?:following )?risks?"
+                   r"(?: factors)?\b[^.]*\btogether with the other information\b", re.I)
 
 
 def clean(text):
@@ -197,6 +199,9 @@ def risks_from(path, expected_sha256=None, expected_bytes=None):
     blocks = boundaries(blocks_from(doc))
     sections, stack = [], []
     for block in blocks:
+        # A filing may emphasize the reader's introduction just like a risk heading.
+        if not sections and INTRO.match(block.text):
+            continue
         level, title, body = classify_block(block)
         if level == "group":
             stack.clear()
