@@ -1,0 +1,4 @@
+interface:
+  display_name: "SEC 年报因子与回测"
+  short_description: "从年报构造十个备选因子，检验年度超额收益并回测披露后的股现策略"
+  default_prompt: "请用 $sec-filing-factor 从这家公司已完成的年报分析构造十个备选信号，选择一个解释其经济含义，完成年度回归和含成本回测。"

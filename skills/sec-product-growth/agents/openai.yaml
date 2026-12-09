@@ -1,0 +1,4 @@
+interface:
+  display_name: "SEC 年报产品增长分析"
+  short_description: "比较十年 10-K 的新产品名称、实质变化与两年原文证据"
+  default_prompt: "请用 $sec-product-growth 分析这家公司的十年 10-K，按年列出新名称数、实质差异新增数和原文依据。"

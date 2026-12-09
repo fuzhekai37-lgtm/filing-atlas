@@ -1,0 +1,4 @@
+interface:
+  display_name: "SEC 新产品与风险关联"
+  short_description: "逐项判断新产品如何改变发行人风险敞口，输出原文证据与人工复核队列"
+  default_prompt: "请用 $sec-product-risk 分析这家公司十年新产品与各类风险的关联，并生成可复核的评分矩阵。"

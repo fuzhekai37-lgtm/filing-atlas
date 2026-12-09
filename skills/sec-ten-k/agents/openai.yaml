@@ -1,0 +1,4 @@
+interface:
+  display_name: "SEC 十年 10-K 下载"
+  short_description: "输入公司，下载最近十年 SEC 原始 10-K 正文并生成 CSV 清单"
+  default_prompt: "用 $sec-ten-k 下载微软最近十年的 10-K 年报。"

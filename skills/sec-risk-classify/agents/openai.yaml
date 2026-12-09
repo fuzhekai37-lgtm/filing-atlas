@@ -1,0 +1,4 @@
+interface:
+  display_name: "SEC 年报风险分类"
+  short_description: "两轮分析十年 10-K 风险标题与正文，生成分类表和逐条原文证据"
+  default_prompt: "使用 $sec-risk-classify 给微软最近十个财年的风险因素分类并核对证据。"

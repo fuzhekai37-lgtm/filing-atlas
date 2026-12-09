@@ -1,0 +1,216 @@
+[
+  {
+    "term": "artificial intelligence",
+    "variants": [
+      "artificial intelligence",
+      "ai"
+    ],
+    "notes": "涵盖人工智能这一技术总称及其缩写，不包括单独出现的智能或自动化。"
+  },
+  {
+    "term": "machine learning",
+    "variants": [
+      "machine learning",
+      "machine learning algorithm",
+      "machine learning algorithms",
+      "machine learning model",
+      "machine learning models"
+    ],
+    "notes": "涵盖从数据中学习的计算方法及明确以机器学习修饰的算法和模型，不包括单独出现的学习或模型。"
+  },
+  {
+    "term": "deep learning",
+    "variants": [
+      "deep learning",
+      "deep learning algorithm",
+      "deep learning algorithms",
+      "deep learning model",
+      "deep learning models"
+    ],
+    "notes": "涵盖基于多层神经网络的学习及明确以深度学习修饰的算法和模型，不包括泛指深入学习的表述。"
+  },
+  {
+    "term": "neural network",
+    "variants": [
+      "neural network",
+      "neural networks",
+      "artificial neural network",
+      "artificial neural networks",
+      "neural net",
+      "neural nets"
+    ],
+    "notes": "涵盖由相互连接的计算单元构成的模型及常用简称，不包括单独出现的网络或生物神经回路的专用名称。"
+  },
+  {
+    "term": "supervised learning",
+    "variants": [
+      "supervised learning",
+      "supervised machine learning",
+      "supervised learning algorithm",
+      "supervised learning algorithms"
+    ],
+    "notes": "涵盖利用带标签样本学习的方法，不包括教学监督或半监督学习。"
+  },
+  {
+    "term": "unsupervised learning",
+    "variants": [
+      "unsupervised learning",
+      "unsupervised machine learning",
+      "unsupervised learning algorithm",
+      "unsupervised learning algorithms"
+    ],
+    "notes": "涵盖从无标签数据中发现结构的学习方法，不包括日常语境中的无人监督学习。"
+  },
+  {
+    "term": "self supervised learning",
+    "variants": [
+      "self supervised learning",
+      "self supervised pretraining",
+      "self supervised training",
+      "self supervised learning method",
+      "self supervised learning methods"
+    ],
+    "notes": "涵盖从数据本身构造监督信号的学习和训练，不包括自主学习或单独出现的预训练。"
+  },
+  {
+    "term": "reinforcement learning",
+    "variants": [
+      "reinforcement learning",
+      "reinforcement learning algorithm",
+      "reinforcement learning algorithms",
+      "reinforcement learning agent",
+      "reinforcement learning agents"
+    ],
+    "notes": "涵盖根据奖励信号学习决策的方法及其明确限定的智能体，不包括行为学中单独出现的强化。"
+  },
+  {
+    "term": "convolutional neural network",
+    "variants": [
+      "convolutional neural network",
+      "convolutional neural networks",
+      "convolutional neural net",
+      "convolutional neural nets",
+      "convnet",
+      "convnets"
+    ],
+    "notes": "涵盖使用卷积层的神经网络及其常用简称，不包括单独出现的卷积运算。"
+  },
+  {
+    "term": "recurrent neural network",
+    "variants": [
+      "recurrent neural network",
+      "recurrent neural networks",
+      "recurrent neural net",
+      "recurrent neural nets",
+      "rnn",
+      "rnns"
+    ],
+    "notes": "涵盖在序列处理过程中传递状态的循环神经网络，不包括泛指循环过程或递归运算的术语。"
+  },
+  {
+    "term": "transformer model",
+    "variants": [
+      "transformer model",
+      "transformer models",
+      "transformer architecture",
+      "transformer architectures",
+      "transformer neural network",
+      "transformer neural networks"
+    ],
+    "notes": "涵盖以注意力机制为核心的变换器模型及架构，不包括电力变压器或单独出现的变换。"
+  },
+  {
+    "term": "large language model",
+    "variants": [
+      "large language model",
+      "large language models"
+    ],
+    "notes": "涵盖明确称为大型语言模型的模型，不包括未限定规模的语言模型或与法学学位重合的缩写。"
+  },
+  {
+    "term": "natural language processing",
+    "variants": [
+      "natural language processing",
+      "natural language processing system",
+      "natural language processing systems"
+    ],
+    "notes": "涵盖用计算方法处理自然语言的技术及明确以该术语修饰的系统，不包括一般的语言学习或容易混淆的缩写。"
+  },
+  {
+    "term": "computer vision",
+    "variants": [
+      "computer vision",
+      "computer vision algorithm",
+      "computer vision algorithms",
+      "computer vision system",
+      "computer vision systems"
+    ],
+    "notes": "涵盖计算机分析图像和视频的技术及其明确限定的算法和系统，不包括人类视觉或容易混淆的缩写。"
+  },
+  {
+    "term": "generative artificial intelligence",
+    "variants": [
+      "generative artificial intelligence",
+      "generative ai",
+      "genai",
+      "gen ai"
+    ],
+    "notes": "涵盖能够生成内容的人工智能技术及其常用简称，不包括一般的内容生成或单独出现的生成式一词。"
+  },
+  {
+    "term": "retrieval augmented generation",
+    "variants": [
+      "retrieval augmented generation",
+      "retrieval augmented generation system",
+      "retrieval augmented generation systems"
+    ],
+    "notes": "涵盖利用检索结果辅助生成的技术及其明确限定的系统，不包括独立的信息检索或容易混淆的缩写。"
+  },
+  {
+    "term": "model fine tuning",
+    "variants": [
+      "model fine tuning",
+      "fine tuning a model",
+      "fine tuning models",
+      "fine tuned model",
+      "fine tuned models",
+      "fine tuning a pretrained model"
+    ],
+    "notes": "涵盖对已有模型继续训练以适配任务或数据的过程及所得模型，不包括一般参数调整或单独出现的微调。"
+  },
+  {
+    "term": "transfer learning",
+    "variants": [
+      "transfer learning",
+      "transfer learning method",
+      "transfer learning methods",
+      "transfer learning technique",
+      "transfer learning techniques"
+    ],
+    "notes": "涵盖将已学到的知识迁移至其他任务或领域的机器学习方法，不包括一般的知识传播或数据传输。"
+  },
+  {
+    "term": "gradient descent",
+    "variants": [
+      "gradient descent",
+      "gradient descent algorithm",
+      "gradient descent algorithms",
+      "gradient descent optimization",
+      "gradient descent optimizer",
+      "gradient descent optimizers"
+    ],
+    "notes": "涵盖沿负梯度方向更新参数的优化方法及其明确限定的算法和优化器，不包括泛指梯度的表述。"
+  },
+  {
+    "term": "federated learning",
+    "variants": [
+      "federated learning",
+      "federated machine learning",
+      "federated learning algorithm",
+      "federated learning algorithms",
+      "federated learning system",
+      "federated learning systems"
+    ],
+    "notes": "涵盖各参与方保留本地原始数据并协作训练模型的方法，不包括一般的分布式计算或联邦式数据管理。"
+  }
+]
